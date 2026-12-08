@@ -10,15 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DepositsRouteImport } from './routes/deposits'
 import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as MealsRouteImport } from './routes/meals'
 import { Route as MembersRouteImport } from './routes/members'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PollsRouteImport } from './routes/polls'
+import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RoomsRouteImport } from './routes/rooms'
+import { Route as ScheduleRouteImport } from './routes/schedule'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DepositsRoute = DepositsRouteImport.update({
@@ -41,59 +51,126 @@ const MembersRoute = MembersRouteImport.update({
   path: '/members',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PollsRoute = PollsRouteImport.update({
+  id: '/polls',
+  path: '/polls',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RoomsRoute = RoomsRouteImport.update({
   id: '/rooms',
   path: '/rooms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chat': typeof ChatRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
   '/meals': typeof MealsRoute
   '/members': typeof MembersRoute
+  '/notifications': typeof NotificationsRoute
+  '/polls': typeof PollsRoute
+  '/reports': typeof ReportsRoute
   '/rooms': typeof RoomsRoute
+  '/schedule': typeof ScheduleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/chat': typeof ChatRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
   '/meals': typeof MealsRoute
   '/members': typeof MembersRoute
+  '/notifications': typeof NotificationsRoute
+  '/polls': typeof PollsRoute
+  '/reports': typeof ReportsRoute
   '/rooms': typeof RoomsRoute
+  '/schedule': typeof ScheduleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chat': typeof ChatRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
   '/meals': typeof MealsRoute
   '/members': typeof MembersRoute
+  '/notifications': typeof NotificationsRoute
+  '/polls': typeof PollsRoute
+  '/reports': typeof ReportsRoute
   '/rooms': typeof RoomsRoute
+  '/schedule': typeof ScheduleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/deposits' | '/expenses' | '/meals' | '/members' | '/rooms'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/deposits' | '/expenses' | '/meals' | '/members' | '/rooms'
-  id:
-    | '__root__'
+  fullPaths:
     | '/'
+    | '/chat'
     | '/deposits'
     | '/expenses'
     | '/meals'
     | '/members'
+    | '/notifications'
+    | '/polls'
+    | '/reports'
     | '/rooms'
+    | '/schedule'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/chat'
+    | '/deposits'
+    | '/expenses'
+    | '/meals'
+    | '/members'
+    | '/notifications'
+    | '/polls'
+    | '/reports'
+    | '/rooms'
+    | '/schedule'
+  id:
+    | '__root__'
+    | '/'
+    | '/chat'
+    | '/deposits'
+    | '/expenses'
+    | '/meals'
+    | '/members'
+    | '/notifications'
+    | '/polls'
+    | '/reports'
+    | '/rooms'
+    | '/schedule'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChatRoute: typeof ChatRoute
   DepositsRoute: typeof DepositsRoute
   ExpensesRoute: typeof ExpensesRoute
   MealsRoute: typeof MealsRoute
   MembersRoute: typeof MembersRoute
+  NotificationsRoute: typeof NotificationsRoute
+  PollsRoute: typeof PollsRoute
+  ReportsRoute: typeof ReportsRoute
   RoomsRoute: typeof RoomsRoute
+  ScheduleRoute: typeof ScheduleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -103,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/deposits': {
@@ -133,6 +217,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/polls': {
+      id: '/polls'
+      path: '/polls'
+      fullPath: '/polls'
+      preLoaderRoute: typeof PollsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rooms': {
       id: '/rooms'
       path: '/rooms'
@@ -140,16 +245,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoomsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChatRoute: ChatRoute,
   DepositsRoute: DepositsRoute,
   ExpensesRoute: ExpensesRoute,
   MealsRoute: MealsRoute,
   MembersRoute: MembersRoute,
+  NotificationsRoute: NotificationsRoute,
+  PollsRoute: PollsRoute,
+  ReportsRoute: ReportsRoute,
   RoomsRoute: RoomsRoute,
+  ScheduleRoute: ScheduleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -173,3 +173,10 @@
     }
   }
 }
+
+/* Printing a report: hide the sidebar so only the page content prints. */
+@media print {
+  .peer[data-state] {
+    display: none !important;
+  }
+}
