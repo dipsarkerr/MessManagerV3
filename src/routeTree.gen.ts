@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DepositsRouteImport } from './routes/deposits'
 import { Route as ExpensesRouteImport } from './routes/expenses'
+import { Route as MaintenanceRouteImport } from './routes/maintenance'
+import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as MealsRouteImport } from './routes/meals'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -20,6 +22,8 @@ import { Route as PollsRouteImport } from './routes/polls'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RoomsRouteImport } from './routes/rooms'
 import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ToLetRouteImport } from './routes/to-let'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,6 +43,16 @@ const DepositsRoute = DepositsRouteImport.update({
 const ExpensesRoute = ExpensesRouteImport.update({
   id: '/expenses',
   path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaintenanceRoute = MaintenanceRouteImport.update({
+  id: '/maintenance',
+  path: '/maintenance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketplaceRoute = MarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MealsRoute = MealsRouteImport.update({
@@ -76,12 +90,24 @@ const ScheduleRoute = ScheduleRouteImport.update({
   path: '/schedule',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToLetRoute = ToLetRouteImport.update({
+  id: '/to-let',
+  path: '/to-let',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/maintenance': typeof MaintenanceRoute
+  '/marketplace': typeof MarketplaceRoute
   '/meals': typeof MealsRoute
   '/members': typeof MembersRoute
   '/notifications': typeof NotificationsRoute
@@ -89,12 +115,16 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
+  '/settings': typeof SettingsRoute
+  '/to-let': typeof ToLetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/maintenance': typeof MaintenanceRoute
+  '/marketplace': typeof MarketplaceRoute
   '/meals': typeof MealsRoute
   '/members': typeof MembersRoute
   '/notifications': typeof NotificationsRoute
@@ -102,6 +132,8 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
+  '/settings': typeof SettingsRoute
+  '/to-let': typeof ToLetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -109,6 +141,8 @@ export interface FileRoutesById {
   '/chat': typeof ChatRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/maintenance': typeof MaintenanceRoute
+  '/marketplace': typeof MarketplaceRoute
   '/meals': typeof MealsRoute
   '/members': typeof MembersRoute
   '/notifications': typeof NotificationsRoute
@@ -116,6 +150,8 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
+  '/settings': typeof SettingsRoute
+  '/to-let': typeof ToLetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -124,6 +160,8 @@ export interface FileRouteTypes {
     | '/chat'
     | '/deposits'
     | '/expenses'
+    | '/maintenance'
+    | '/marketplace'
     | '/meals'
     | '/members'
     | '/notifications'
@@ -131,12 +169,16 @@ export interface FileRouteTypes {
     | '/reports'
     | '/rooms'
     | '/schedule'
+    | '/settings'
+    | '/to-let'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/chat'
     | '/deposits'
     | '/expenses'
+    | '/maintenance'
+    | '/marketplace'
     | '/meals'
     | '/members'
     | '/notifications'
@@ -144,12 +186,16 @@ export interface FileRouteTypes {
     | '/reports'
     | '/rooms'
     | '/schedule'
+    | '/settings'
+    | '/to-let'
   id:
     | '__root__'
     | '/'
     | '/chat'
     | '/deposits'
     | '/expenses'
+    | '/maintenance'
+    | '/marketplace'
     | '/meals'
     | '/members'
     | '/notifications'
@@ -157,6 +203,8 @@ export interface FileRouteTypes {
     | '/reports'
     | '/rooms'
     | '/schedule'
+    | '/settings'
+    | '/to-let'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -164,6 +212,8 @@ export interface RootRouteChildren {
   ChatRoute: typeof ChatRoute
   DepositsRoute: typeof DepositsRoute
   ExpensesRoute: typeof ExpensesRoute
+  MaintenanceRoute: typeof MaintenanceRoute
+  MarketplaceRoute: typeof MarketplaceRoute
   MealsRoute: typeof MealsRoute
   MembersRoute: typeof MembersRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -171,6 +221,8 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   RoomsRoute: typeof RoomsRoute
   ScheduleRoute: typeof ScheduleRoute
+  SettingsRoute: typeof SettingsRoute
+  ToLetRoute: typeof ToLetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -201,6 +253,20 @@ declare module '@tanstack/react-router' {
       path: '/expenses'
       fullPath: '/expenses'
       preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maintenance': {
+      id: '/maintenance'
+      path: '/maintenance'
+      fullPath: '/maintenance'
+      preLoaderRoute: typeof MaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketplace': {
+      id: '/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof MarketplaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/meals': {
@@ -252,6 +318,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScheduleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/to-let': {
+      id: '/to-let'
+      path: '/to-let'
+      fullPath: '/to-let'
+      preLoaderRoute: typeof ToLetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -260,6 +340,8 @@ const rootRouteChildren: RootRouteChildren = {
   ChatRoute: ChatRoute,
   DepositsRoute: DepositsRoute,
   ExpensesRoute: ExpensesRoute,
+  MaintenanceRoute: MaintenanceRoute,
+  MarketplaceRoute: MarketplaceRoute,
   MealsRoute: MealsRoute,
   MembersRoute: MembersRoute,
   NotificationsRoute: NotificationsRoute,
@@ -267,6 +349,8 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   RoomsRoute: RoomsRoute,
   ScheduleRoute: ScheduleRoute,
+  SettingsRoute: SettingsRoute,
+  ToLetRoute: ToLetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
