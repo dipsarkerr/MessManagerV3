@@ -68,7 +68,7 @@ function useUnread() {
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 px-2 py-1.5">
+    <Link to="/dashboard" className="flex items-center gap-2.5 px-2 py-1.5">
       <img src="/favicon.svg" alt="" width={28} height={28} className="size-7 shrink-0" />
       <span className="text-base font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
         MessMate
@@ -313,7 +313,7 @@ function TopBar() {
   return (
     <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 sm:px-4">
       <SidebarTrigger className="hidden md:inline-flex" />
-      <Link to="/" className="md:hidden" aria-label="MessMate home">
+      <Link to="/dashboard" className="md:hidden" aria-label="MessMate dashboard">
         <img src="/favicon.svg" alt="" width={28} height={28} className="size-7" />
       </Link>
       <MessSelector />
@@ -328,7 +328,7 @@ function TopBar() {
 
 const BOTTOM_ITEMS: { path: NavPath; label: "home" | "meals" | "bazar" | "polls"; icon: typeof Soup }[] =
   [
-    { path: "/", label: "home", icon: LayoutDashboard },
+    { path: "/dashboard", label: "home", icon: LayoutDashboard },
     { path: "/meals", label: "meals", icon: Soup },
     { path: "/expenses", label: "bazar", icon: ShoppingBasket },
     { path: "/polls", label: "polls", icon: Vote },

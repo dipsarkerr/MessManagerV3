@@ -3,6 +3,7 @@
 
 export const NAV_PATHS = [
   "/",
+  "/dashboard",
   "/meals",
   "/expenses",
   "/deposits",

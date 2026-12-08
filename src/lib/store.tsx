@@ -42,7 +42,17 @@ function writeJson(key: string, value: unknown) {
 }
 
 function loadMess(messId: string): AppData {
-  return readJson<AppData>(dataKey(messId)) ?? createSeedData(messId, new Date());
+  const saved = readJson<AppData>(dataKey(messId));
+  if (!saved) return createSeedData(messId, new Date());
+
+  // Dashboard notifications created before the public landing page route to the new dashboard URL.
+  return {
+    ...saved,
+    notifications: saved.notifications.map((notification) => ({
+      ...notification,
+      link: notification.link === "/" ? "/dashboard" : notification.link,
+    })),
+  };
 }
 
 type Key = keyof AppData;

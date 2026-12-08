@@ -28,7 +28,7 @@ export interface NavItem {
 
 /** The sidebar, in the order it is shown. A group without a title has no heading. */
 export const NAV_GROUPS: { title: TKey | null; items: NavItem[] }[] = [
-  { title: null, items: [{ path: "/", label: "dashboard", icon: LayoutDashboard }] },
+  { title: null, items: [{ path: "/dashboard", label: "dashboard", icon: LayoutDashboard }] },
   {
     title: "groupDaily",
     items: [

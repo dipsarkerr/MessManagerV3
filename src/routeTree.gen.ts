@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatRouteImport } from './routes/chat'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DepositsRouteImport } from './routes/deposits'
 import { Route as ExpensesRouteImport } from './routes/expenses'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as MealsRouteImport } from './routes/meals'
@@ -23,6 +25,7 @@ import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RoomsRouteImport } from './routes/rooms'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ToLetRouteImport } from './routes/to-let'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +38,11 @@ const ChatRoute = ChatRouteImport.update({
   path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DepositsRoute = DepositsRouteImport.update({
   id: '/deposits',
   path: '/deposits',
@@ -43,6 +51,11 @@ const DepositsRoute = DepositsRouteImport.update({
 const ExpensesRoute = ExpensesRouteImport.update({
   id: '/expenses',
   path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MaintenanceRoute = MaintenanceRouteImport.update({
@@ -95,6 +108,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToLetRoute = ToLetRouteImport.update({
   id: '/to-let',
   path: '/to-let',
@@ -104,8 +122,10 @@ const ToLetRoute = ToLetRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
+  '/dashboard': typeof DashboardRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/marketplace': typeof MarketplaceRoute
   '/meals': typeof MealsRoute
@@ -116,13 +136,16 @@ export interface FileRoutesByFullPath {
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/to-let': typeof ToLetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
+  '/dashboard': typeof DashboardRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/marketplace': typeof MarketplaceRoute
   '/meals': typeof MealsRoute
@@ -133,14 +156,17 @@ export interface FileRoutesByTo {
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/to-let': typeof ToLetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/chat': typeof ChatRoute
+  '/dashboard': typeof DashboardRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/marketplace': typeof MarketplaceRoute
   '/meals': typeof MealsRoute
@@ -151,6 +177,7 @@ export interface FileRoutesById {
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/to-let': typeof ToLetRoute
 }
 export interface FileRouteTypes {
@@ -158,8 +185,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/chat'
+    | '/dashboard'
     | '/deposits'
     | '/expenses'
+    | '/login'
     | '/maintenance'
     | '/marketplace'
     | '/meals'
@@ -170,13 +199,16 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/schedule'
     | '/settings'
+    | '/signup'
     | '/to-let'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/chat'
+    | '/dashboard'
     | '/deposits'
     | '/expenses'
+    | '/login'
     | '/maintenance'
     | '/marketplace'
     | '/meals'
@@ -187,13 +219,16 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/schedule'
     | '/settings'
+    | '/signup'
     | '/to-let'
   id:
     | '__root__'
     | '/'
     | '/chat'
+    | '/dashboard'
     | '/deposits'
     | '/expenses'
+    | '/login'
     | '/maintenance'
     | '/marketplace'
     | '/meals'
@@ -204,14 +239,17 @@ export interface FileRouteTypes {
     | '/rooms'
     | '/schedule'
     | '/settings'
+    | '/signup'
     | '/to-let'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ChatRoute: typeof ChatRoute
+  DashboardRoute: typeof DashboardRoute
   DepositsRoute: typeof DepositsRoute
   ExpensesRoute: typeof ExpensesRoute
+  LoginRoute: typeof LoginRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MarketplaceRoute: typeof MarketplaceRoute
   MealsRoute: typeof MealsRoute
@@ -222,6 +260,7 @@ export interface RootRouteChildren {
   RoomsRoute: typeof RoomsRoute
   ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
+  SignupRoute: typeof SignupRoute
   ToLetRoute: typeof ToLetRoute
 }
 
@@ -241,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/deposits': {
       id: '/deposits'
       path: '/deposits'
@@ -253,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/expenses'
       fullPath: '/expenses'
       preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maintenance': {
@@ -325,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/to-let': {
       id: '/to-let'
       path: '/to-let'
@@ -338,8 +398,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ChatRoute: ChatRoute,
+  DashboardRoute: DashboardRoute,
   DepositsRoute: DepositsRoute,
   ExpensesRoute: ExpensesRoute,
+  LoginRoute: LoginRoute,
   MaintenanceRoute: MaintenanceRoute,
   MarketplaceRoute: MarketplaceRoute,
   MealsRoute: MealsRoute,
@@ -350,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoomsRoute: RoomsRoute,
   ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
+  SignupRoute: SignupRoute,
   ToLetRoute: ToLetRoute,
 }
 export const routeTree = rootRouteImport

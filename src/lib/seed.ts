@@ -365,7 +365,7 @@ export function createSeedData(messId: string, today: Date): AppData {
         body: "Everyone please clear this month's deposit by the 5th.",
         time: at(1, 10, 5),
         read: true,
-        link: "/",
+        link: "/dashboard",
       },
       {
         id: id("ntf"),
