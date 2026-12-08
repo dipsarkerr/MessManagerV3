@@ -7,8 +7,10 @@ import {
   ChevronsUpDown,
   Download,
   LayoutDashboard,
+  LogOut,
   Menu,
   Moon,
+  Plus,
   RotateCcw,
   Settings,
   ShoppingBasket,
@@ -21,8 +23,9 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 
 import { NAV_GROUPS } from "@/components/nav";
-import { ConfirmDialog, MemberAvatar } from "@/components/shared";
+import { ConfirmDialog, Field, FormDialog, MemberAvatar } from "@/components/shared";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,6 +58,7 @@ import { formatDateTime } from "@/lib/format";
 import { useApp } from "@/lib/store";
 import type { NavPath } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { supabaseConfigured, useAuth } from "@/lib/auth";
 
 function usePathname() {
   return useRouterState({ select: (state) => state.location.pathname });
@@ -121,35 +125,98 @@ function AppSidebar() {
 }
 
 function MessSelector() {
-  const { settings, mess, switchMess } = useApp();
+  const { settings, mess, switchMess, createMess } = useApp();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+
+  const handleCreateMess = () => {
+    const cleanName = name.trim();
+    const cleanAddress = address.trim();
+    if (!cleanName || !cleanAddress) {
+      toast.error("Enter the mess name and address");
+      return;
+    }
+
+    createMess(cleanName, cleanAddress);
+    setCreateOpen(false);
+    setName("");
+    setAddress("");
+    toast.success(`${cleanName} created`);
+  };
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="max-w-44 justify-between gap-2 bg-card sm:max-w-64">
-          <span className="truncate">{mess.name}</span>
-          <ChevronsUpDown className="text-muted-foreground" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64">
-        <DropdownMenuLabel>Your messes</DropdownMenuLabel>
-        {settings.messes.map((m) => (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" className="max-w-44 justify-between gap-2 bg-card sm:max-w-64">
+            <span className="truncate">{mess.name}</span>
+            <ChevronsUpDown className="text-muted-foreground" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-64">
+          <DropdownMenuLabel>Your messes</DropdownMenuLabel>
+          {settings.messes.map((m) => (
+            <DropdownMenuItem
+              key={m.id}
+              onSelect={() => {
+                if (m.id === mess.id) return;
+                switchMess(m.id);
+                toast.success(`Switched to ${m.name}`);
+              }}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{m.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{m.address}</p>
+              </div>
+              {m.id === mess.id ? <Check className="text-primary" /> : null}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
           <DropdownMenuItem
-            key={m.id}
             onSelect={() => {
-              if (m.id === mess.id) return;
-              switchMess(m.id);
-              toast.success(`Switched to ${m.name}`);
+              setName("");
+              setAddress("");
+              setCreateOpen(true);
             }}
           >
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{m.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{m.address}</p>
-            </div>
-            {m.id === mess.id ? <Check className="text-primary" /> : null}
+            <Plus /> Create a mess
           </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <FormDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        title="Create a mess"
+        description="Add the mess name and address. You’ll be its admin, and the new mess will start without sample records."
+        submitLabel="Create mess"
+        onSubmit={handleCreateMess}
+      >
+        <Field label="Mess name">
+          <Input
+            autoFocus
+            autoComplete="organization"
+            placeholder="e.g. Green View Mess"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            required
+          />
+        </Field>
+        <Field label="Address">
+          <Input
+            autoComplete="street-address"
+            placeholder="e.g. House 12, Dhanmondi, Dhaka"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            required
+          />
+        </Field>
+        <p className="text-xs leading-5 text-muted-foreground">
+          The mess is saved in this browser. You can switch between messes from this menu.
+        </p>
+      </FormDialog>
+    </>
   );
 }
 
@@ -239,6 +306,7 @@ function NotificationBell() {
 
 function ProfileMenu() {
   const { data, settings, currentUser, switchUser, updateSettings, resetDemo, t } = useApp();
+  const { user, signOut } = useAuth();
   const [confirmReset, setConfirmReset] = useState(false);
   const dark = settings.theme === "dark";
 
@@ -256,7 +324,10 @@ function ProfileMenu() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuLabel>
-            <p className="truncate">{currentUser.name}</p>
+            <p className="truncate">{user?.user_metadata.full_name ?? currentUser.name}</p>
+            {user?.email ? (
+              <p className="truncate text-xs font-normal text-muted-foreground">{user.email}</p>
+            ) : null}
             <p className="text-xs font-normal text-muted-foreground">{currentUser.role}</p>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
@@ -292,6 +363,19 @@ function ProfileMenu() {
           <DropdownMenuItem onSelect={() => setConfirmReset(true)}>
             <RotateCcw /> {t("resetDemo")}
           </DropdownMenuItem>
+          {supabaseConfigured ? (
+            <DropdownMenuItem
+              onSelect={() => {
+                void signOut()
+                  .then(() => toast.success("Signed out"))
+                  .catch((error: unknown) =>
+                    toast.error(error instanceof Error ? error.message : "Could not sign out"),
+                  );
+              }}
+            >
+              <LogOut /> Sign out
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
       <ConfirmDialog
@@ -326,13 +410,16 @@ function TopBar() {
   );
 }
 
-const BOTTOM_ITEMS: { path: NavPath; label: "home" | "meals" | "bazar" | "polls"; icon: typeof Soup }[] =
-  [
-    { path: "/dashboard", label: "home", icon: LayoutDashboard },
-    { path: "/meals", label: "meals", icon: Soup },
-    { path: "/expenses", label: "bazar", icon: ShoppingBasket },
-    { path: "/polls", label: "polls", icon: Vote },
-  ];
+const BOTTOM_ITEMS: {
+  path: NavPath;
+  label: "home" | "meals" | "bazar" | "polls";
+  icon: typeof Soup;
+}[] = [
+  { path: "/dashboard", label: "home", icon: LayoutDashboard },
+  { path: "/meals", label: "meals", icon: Soup },
+  { path: "/expenses", label: "bazar", icon: ShoppingBasket },
+  { path: "/polls", label: "polls", icon: Vote },
+];
 
 function BottomNav() {
   const { t } = useApp();

@@ -7,7 +7,6 @@ import { DepositDialog } from "@/components/forms/deposit-dialog";
 import {
   ConfirmDialog,
   EmptyState,
-  MemberAvatar,
   MemberSelect,
   MonthPicker,
   PageHeader,
@@ -24,7 +23,6 @@ import {
 } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { allStatements, memberStatement, monthSummary } from "@/lib/calc";
 import { formatDate, formatMonth } from "@/lib/format";
 import { pageHead } from "@/lib/head";
@@ -51,6 +49,8 @@ function DepositsPage() {
   const pending = data.deposits.filter((d) => d.status === "Pending");
   const statements = allStatements(data, month);
   const totalDue = statements.filter((s) => s.balance < 0).reduce((total, s) => total - s.balance, 0);
+  const membersWithDue = statements.filter((s) => s.balance < 0).length;
+  const myStatement = memberStatement(data, month, currentUser.id);
 
   const filtered = data.deposits
     .filter((d) => d.date.startsWith(month))
@@ -67,91 +67,100 @@ function DepositsPage() {
   // The selected member might have been removed; fall back to the current user.
   const statementMember = data.members.find((m) => m.id === statementFor) ?? currentUser;
   const statement = memberStatement(data, month, statementMember.id);
-  const memberDeposits = data.deposits
-    .filter((d) => d.memberId === statementMember.id && d.status === "Approved" && d.date.startsWith(month))
-    .sort((a, b) => a.date.localeCompare(b.date));
 
   return (
     <>
-      <PageHeader title={t("deposits")} description="Deposits, approval requests and every member's balance.">
+      <PageHeader title={t("deposits")} description="Approved deposits count toward each member's balance.">
         <MonthPicker />
         <Button onClick={() => setOpen(true)}>
           <Plus /> {isManager ? "Add deposit" : "Request deposit"}
         </Button>
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Total deposits" value={money(summary.depositTotal)} hint={formatMonth(month)} />
-        <StatCard label="Pending requests" value={String(pending.length)} hint={pending.length ? "Waiting for approval" : "All clear"} />
-        <StatCard label="Members with a due" value={String(statements.filter((s) => s.balance < 0).length)} hint={`${money(totalDue)} due in total`} />
+        <StatCard label="Pending requests" value={String(pending.length)} hint={money(pending.reduce((total, deposit) => total + deposit.amount, 0))} />
         <StatCard
           label="My balance"
-          value={money(memberStatement(data, month, currentUser.id).balance)}
-          tone={memberStatement(data, month, currentUser.id).balance < 0 ? "bad" : "good"}
+          value={money(myStatement.balance)}
+          tone={myStatement.balance < 0 ? "bad" : "good"}
         />
+        <StatCard label="Members with a due" value={String(membersWithDue)} hint={`${money(totalDue)} due in total`} tone="bad" />
       </div>
 
-      <Tabs defaultValue="history" className="mt-4">
-        <div className="overflow-x-auto pb-1">
-          <TabsList>
-            <TabsTrigger value="history">History</TabsTrigger>
-            <TabsTrigger value="requests">Requests{pending.length ? ` (${pending.length})` : ""}</TabsTrigger>
-            <TabsTrigger value="balances">Balances</TabsTrigger>
-            <TabsTrigger value="statement">Statement</TabsTrigger>
-          </TabsList>
-        </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <Panel title={`Pending requests (${pending.length})`}>
+            {pending.length === 0 ? (
+              <EmptyState title="No pending requests" description="When a member reports a deposit it waits here for a manager." />
+            ) : (
+              <ul className="divide-y">
+                {pending.map((d) => (
+                  <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{memberName(d.memberId)} · {money(d.amount)}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {d.method} · {d.reference || "no reference"} · {formatDate(d.date)}
+                      </p>
+                    </div>
+                    {isManager ? (
+                      <div className="flex gap-1">
+                        <Button size="sm" onClick={() => decide(d, "Approved")}><Check className="size-4" /> Approve</Button>
+                        <Button size="sm" variant="outline" onClick={() => decide(d, "Rejected")}><X className="size-4" /> Reject</Button>
+                      </div>
+                    ) : <Pill tone="amber">Pending</Pill>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
 
-        <TabsContent value="history">
-          <Panel>
-            <div className="grid gap-2 border-b p-3 sm:grid-cols-[12rem_11rem]">
-              <MemberSelect value={memberId} onChange={setMemberId} allLabel="All members" label="Member" />
-              <SimpleSelect
-                label="Status"
-                value={status}
-                onChange={setStatus}
-                options={[
-                  { value: "all", label: "All statuses" },
-                  { value: "Approved", label: "Approved" },
-                  { value: "Pending", label: "Pending" },
-                  { value: "Rejected", label: "Rejected" },
-                ]}
-              />
-            </div>
+          <Panel
+            title="Deposit history"
+            action={
+              <div className="flex flex-wrap gap-2">
+                <MemberSelect value={memberId} onChange={setMemberId} allLabel="All members" label="Member" className="h-8 w-40" />
+                <SimpleSelect
+                  label="Status"
+                  value={status}
+                  onChange={setStatus}
+                  className="h-8 w-36"
+                  options={[
+                    { value: "all", label: "All statuses" },
+                    { value: "Approved", label: "Approved" },
+                    { value: "Pending", label: "Pending" },
+                    { value: "Rejected", label: "Rejected" },
+                  ]}
+                />
+              </div>
+            }
+          >
             {sorted.length === 0 ? (
-              <EmptyState title="No deposits found" description="No deposits match these filters in the selected month." />
+              <EmptyState title="No deposits this month" description="No deposits match the selected member and status." />
             ) : (
               <>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>
-                          <SortButton label="Date" sortKey="date" sort={sort} onSort={setSort} />
-                        </TableHead>
+                        <TableHead><SortButton label="Date" sortKey="date" sort={sort} onSort={setSort} /></TableHead>
                         <TableHead>Member</TableHead>
                         <TableHead className="hidden md:table-cell">Method</TableHead>
                         <TableHead className="hidden md:table-cell">Reference</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead className="text-right">
-                          <SortButton label="Amount" sortKey="amount" sort={sort} onSort={setSort} />
-                        </TableHead>
+                        <TableHead className="text-right"><SortButton label="Amount" sortKey="amount" sort={sort} onSort={setSort} /></TableHead>
                         {isManager ? <TableHead className="w-12" /> : null}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {paged.rows.map((d) => (
                         <TableRow key={d.id}>
-                          <TableCell className="whitespace-nowrap text-muted-foreground">{formatDate(d.date)}</TableCell>
-                          <TableCell>
-                            <p className="font-medium whitespace-nowrap">{memberName(d.memberId)}</p>
-                            <p className="text-xs text-muted-foreground md:hidden">{d.method}</p>
-                          </TableCell>
+                          <TableCell className="whitespace-nowrap">{formatDate(d.date)}</TableCell>
+                          <TableCell className="whitespace-nowrap font-medium">{memberName(d.memberId)}</TableCell>
                           <TableCell className="hidden md:table-cell">{d.method}</TableCell>
                           <TableCell className="hidden text-muted-foreground md:table-cell">{d.reference || "—"}</TableCell>
-                          <TableCell>
-                            <Pill tone={STATUS_TONE[d.status]}>{d.status}</Pill>
-                          </TableCell>
-                          <TableCell className="text-right font-semibold whitespace-nowrap">{money(d.amount)}</TableCell>
+                          <TableCell><Pill tone={STATUS_TONE[d.status]}>{d.status}</Pill></TableCell>
+                          <TableCell className="whitespace-nowrap text-right font-medium tabular-nums">{money(d.amount)}</TableCell>
                           {isManager ? (
                             <TableCell>
                               <Button variant="ghost" size="icon" className="size-8" aria-label="Delete deposit" onClick={() => setDeleting(d)}>
@@ -164,140 +173,53 @@ function DepositsPage() {
                     </TableBody>
                   </Table>
                 </div>
-                <div className="border-t">
-                  <Pager {...paged} />
-                </div>
+                <div className="border-t"><Pager {...paged} /></div>
               </>
             )}
           </Panel>
-        </TabsContent>
+        </div>
 
-        <TabsContent value="requests">
-          <Panel title="Pending deposit requests">
-            {pending.length === 0 ? (
-              <EmptyState title="No pending requests" description="When a member reports a deposit it waits here for a manager." />
+        <div className="flex flex-col gap-4">
+          <Panel
+            title="Account statement"
+            action={<MemberSelect value={statementMember.id} onChange={setStatementFor} label="Statement for" className="h-8 w-40" />}
+          >
+            <dl className="flex flex-col gap-2 p-4 text-sm">
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Total deposits</dt><dd>{money(statement.deposits)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Meal cost ({statement.meals} × {money(summary.mealRate)})</dt><dd>− {money(statement.mealCost)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Shared expenses (equal split)</dt><dd>− {money(statement.sharedShare)}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Room rent share</dt><dd>− {money(statement.rentShare)}</dd></div>
+              <div className="mt-1 flex justify-between gap-3 border-t pt-3 font-semibold">
+                <dt>{statement.balance >= 0 ? "Remaining balance" : "Amount due"}</dt>
+                <dd className={statement.balance >= 0 ? "text-primary" : "text-destructive"}>{money(Math.abs(statement.balance))}</dd>
+              </div>
+            </dl>
+          </Panel>
+
+          <Panel title="All balances">
+            {statements.length === 0 ? (
+              <EmptyState title="No members yet" description="Add members to see their balances here." />
             ) : (
-              <ul className="divide-y">
-                {pending.map((d) => (
-                  <li key={d.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <MemberAvatar name={memberName(d.memberId)} />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">
-                          {memberName(d.memberId)} · {money(d.amount)}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {d.method}
-                          {d.reference ? ` · ${d.reference}` : ""} · {formatDate(d.date)}
-                        </p>
-                      </div>
-                    </div>
-                    {isManager ? (
-                      <div className="flex gap-2">
-                        <Button size="sm" onClick={() => decide(d, "Approved")}>
-                          <Check /> Approve
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => decide(d, "Rejected")}>
-                          <X /> Reject
-                        </Button>
-                      </div>
-                    ) : (
-                      <Pill tone="amber">Waiting for a manager</Pill>
-                    )}
+              <ul className="flex flex-col gap-2 p-4 text-sm">
+                {statements.map((s) => (
+                  <li key={s.memberId}>
+                    <button
+                      type="button"
+                      className="flex w-full justify-between gap-2 rounded px-1 py-0.5 text-left hover:bg-muted"
+                      onClick={() => setStatementFor(s.memberId)}
+                    >
+                      <span className="truncate">{memberName(s.memberId)}</span>
+                      <span className={`whitespace-nowrap tabular-nums ${s.balance >= 0 ? "text-primary" : "text-destructive"}`}>
+                        {money(s.balance)}
+                      </span>
+                    </button>
                   </li>
                 ))}
               </ul>
             )}
           </Panel>
-        </TabsContent>
-
-        <TabsContent value="balances">
-          <Panel title={`Member balances · ${formatMonth(month)}`}>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Member</TableHead>
-                    <TableHead className="text-right">Deposits</TableHead>
-                    <TableHead className="text-right">Meal cost</TableHead>
-                    <TableHead className="text-right">Shared</TableHead>
-                    <TableHead className="text-right">Rent</TableHead>
-                    <TableHead className="text-right">Balance</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {statements.map((s) => (
-                    <TableRow key={s.memberId}>
-                      <TableCell className="font-medium whitespace-nowrap">{memberName(s.memberId)}</TableCell>
-                      <TableCell className="text-right">{money(s.deposits)}</TableCell>
-                      <TableCell className="text-right">{money(s.mealCost)}</TableCell>
-                      <TableCell className="text-right">{money(s.sharedShare)}</TableCell>
-                      <TableCell className="text-right">{money(s.rentShare)}</TableCell>
-                      <TableCell className={`text-right font-semibold whitespace-nowrap ${s.balance < 0 ? "text-destructive" : "text-success"}`}>
-                        {money(s.balance)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </Panel>
-        </TabsContent>
-
-        <TabsContent value="statement">
-          <Panel
-            title={`Account statement · ${formatMonth(month)}`}
-            action={<MemberSelect value={statementMember.id} onChange={setStatementFor} label="Statement for" className="h-8 w-44" />}
-          >
-            <div className="grid gap-4 p-4 md:grid-cols-2">
-              <div>
-                <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">Deposits received</p>
-                {memberDeposits.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No approved deposits this month.</p>
-                ) : (
-                  <ul className="divide-y rounded-md border text-sm">
-                    {memberDeposits.map((d) => (
-                      <li key={d.id} className="flex justify-between gap-3 px-3 py-2">
-                        <span className="text-muted-foreground">
-                          {formatDate(d.date)} · {d.method}
-                        </span>
-                        <span className="font-medium">{money(d.amount)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <div>
-                <p className="mb-2 text-xs font-medium text-muted-foreground uppercase">Summary</p>
-                <dl className="divide-y rounded-md border text-sm">
-                  {(
-                    [
-                      ["Total deposits", money(statement.deposits)],
-                      [`Meal cost (${statement.meals} meals × ${money(summary.mealRate)})`, `- ${money(statement.mealCost)}`],
-                      ["Shared expenses", `- ${money(statement.sharedShare)}`],
-                      ["Room rent (individual charge)", `- ${money(statement.rentShare)}`],
-                    ] as const
-                  ).map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-3 px-3 py-2">
-                      <dt className="text-muted-foreground">{label}</dt>
-                      <dd className="font-medium whitespace-nowrap">{value}</dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-3 bg-muted/60 px-3 py-2.5">
-                    <dt className="font-semibold">{statement.balance < 0 ? "Due" : "Remaining balance"}</dt>
-                    <dd className={`font-semibold ${statement.balance < 0 ? "text-destructive" : "text-success"}`}>
-                      {money(Math.abs(statement.balance))}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {statementMember.name} also paid {money(statement.paidForMess)} for mess expenses from pocket this month.
-                </p>
-              </div>
-            </div>
-          </Panel>
-        </TabsContent>
-      </Tabs>
+        </div>
+      </div>
 
       <DepositDialog open={open} onOpenChange={setOpen} />
       <ConfirmDialog

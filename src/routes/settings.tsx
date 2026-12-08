@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
 
 import { ConfirmDialog, fail, Field, MemberAvatar, MemberSelect, PageHeader, Panel, SimpleSelect } from "@/components/shared";
 import { Button } from "@/components/ui/button";
@@ -30,10 +31,11 @@ function Row({ label, description, children }: { label: string; description?: st
 }
 
 function SettingsPage() {
-  const { settings, mess, currentUser, isManager, update, updateMess, updateSettings, switchUser, resetDemo, t, money } = useApp();
+  const { settings, mess, currentUser, isManager, update, updateMess, deleteMess, updateSettings, switchUser, resetDemo, t, money } = useApp();
   const [profile, setProfile] = useState({ name: "", phone: "", email: "" });
   const [messForm, setMessForm] = useState({ name: "", address: "" });
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmDeleteMess, setConfirmDeleteMess] = useState(false);
 
   // Refill the forms when the viewed member or the mess changes.
   useEffect(() => {
@@ -54,6 +56,13 @@ function SettingsPage() {
     if (!messForm.name.trim()) return fail("Enter the mess name");
     updateMess({ name: messForm.name.trim(), address: messForm.address.trim() });
     toast.success("Mess information saved");
+  };
+
+  const removeMess = () => {
+    const messName = mess.name;
+    if (!deleteMess(mess.id)) return fail("At least one mess must remain");
+    setConfirmDeleteMess(false);
+    toast.success(`${messName} deleted`);
   };
 
   return (
@@ -108,9 +117,23 @@ function SettingsPage() {
               <Input disabled={!isManager} value={messForm.address} onChange={(e) => setMessForm({ ...messForm, address: e.target.value })} />
             </Field>
             {isManager ? (
-              <Button type="submit" className="w-fit">
-                Save mess information
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="submit" className="w-fit">
+                  Save mess information
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  className="w-fit"
+                  disabled={settings.messes.length <= 1}
+                  onClick={() => setConfirmDeleteMess(true)}
+                >
+                  <Trash2 /> Delete mess
+                </Button>
+                {settings.messes.length <= 1 ? (
+                  <span className="text-xs text-muted-foreground">At least one mess must remain.</span>
+                ) : null}
+              </div>
             ) : null}
           </form>
         </Panel>
@@ -246,6 +269,14 @@ function SettingsPage() {
           resetDemo();
           toast.success("Demo data has been reset");
         }}
+      />
+      <ConfirmDialog
+        open={confirmDeleteMess}
+        onOpenChange={setConfirmDeleteMess}
+        title={`Delete ${mess.name}?`}
+        description="This removes the mess and its saved demo data from this browser. This action cannot be undone."
+        confirmLabel="Delete mess"
+        onConfirm={removeMess}
       />
     </>
   );

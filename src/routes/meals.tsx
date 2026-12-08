@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, Minus, Pencil, Plus, Trash2 } from "lucide-r
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { MealDialog } from "@/components/forms/meal-dialog";
 import { MonthGrid } from "@/components/month-grid";
 import {
   ConfirmDialog,
@@ -40,19 +39,70 @@ type MealField = (typeof MEAL_FIELDS)[number];
 const LABELS: Record<MealField, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", guest: "Guest" };
 
 function MealsPage() {
-  const { t, month, setMonth } = useApp();
+  const { data, setData, t, month, setMonth, money } = useApp();
   const [tab, setTab] = useState("daily");
   const [date, setDate] = useState(todayStr());
-  const [dialog, setDialog] = useState<{ entry: MealEntry | null } | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, MealEntry[]>>({});
+  const summary = monthSummary(data, month);
+  const monthMeals = data.meals.filter((meal) => meal.date.startsWith(month));
+  const daysWithMeals = new Set(monthMeals.filter((meal) => mealTotal(meal) > 0).map((meal) => meal.date)).size;
+  const averageMealsPerDay = daysWithMeals > 0 ? summary.totalMeals / daysWithMeals : 0;
+  const guestMeals = sum(monthMeals.map((meal) => meal.guest));
+
+  const selectDate = (next: string) => {
+    setDate(next);
+    if (!next.startsWith(month)) setMonth(next.slice(0, 7));
+  };
+
+  const saveMeals = () => {
+    const currentDayEntries = drafts[date] ?? data.meals.filter((meal) => meal.date === date);
+    const allMemberEntries = data.members.map((member) =>
+      currentDayEntries.find((meal) => meal.memberId === member.id) ?? {
+        id: newId("meal"),
+        date,
+        memberId: member.id,
+        breakfast: 0,
+        lunch: 0,
+        dinner: 0,
+        guest: 0,
+      },
+    );
+
+    setData((current) => ({
+      ...current,
+      meals: [...current.meals.filter((meal) => meal.date !== date), ...allMemberEntries],
+    }));
+    setDrafts((current) => {
+      const next = { ...current };
+      delete next[date];
+      return next;
+    });
+    toast.success(`All member meals saved for ${formatDate(date)}`);
+  };
+
+  const editDate = (entry: MealEntry) => {
+    selectDate(entry.date);
+    setTab("daily");
+  };
 
   return (
     <>
       <PageHeader title={t("meals")} description="Daily meal records, monthly summary and meal on/off.">
         <MonthPicker />
-        <Button onClick={() => setDialog({ entry: null })}>
+        <Button onClick={saveMeals}>
           <Plus /> Add meal
         </Button>
       </PageHeader>
+
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Total meals" value={summary.totalMeals.toLocaleString("en-IN")} />
+        <StatCard label="Meal rate" value={money(summary.mealRate)} />
+        <StatCard
+          label="Average meal per day"
+          value={averageMealsPerDay.toLocaleString("en-IN", { maximumFractionDigits: 1 })}
+        />
+        <StatCard label="Guest meals" value={guestMeals.toLocaleString("en-IN")} />
+      </div>
 
       <Tabs value={tab} onValueChange={setTab}>
         <div className="overflow-x-auto pb-1">
@@ -67,16 +117,15 @@ function MealsPage() {
         <TabsContent value="daily">
           <DailyTab
             date={date}
-            setDate={(next) => {
-              setDate(next);
-              if (!next.startsWith(month)) setMonth(next.slice(0, 7));
-            }}
+            setDate={selectDate}
+            entries={drafts[date] ?? data.meals.filter((meal) => meal.date === date)}
+            setEntries={(entries) => setDrafts((current) => ({ ...current, [date]: entries }))}
           />
         </TabsContent>
         <TabsContent value="calendar">
           <CalendarTab
             onPickDay={(day) => {
-              setDate(day);
+              selectDate(day);
               setTab("daily");
             }}
           />
@@ -85,53 +134,64 @@ function MealsPage() {
           <SummaryTab />
         </TabsContent>
         <TabsContent value="history">
-          <HistoryTab onEdit={(entry) => setDialog({ entry })} />
+          <HistoryTab onEdit={editDate} />
         </TabsContent>
         <TabsContent value="onoff">
           <OnOffTab />
         </TabsContent>
       </Tabs>
 
-      <MealDialog
-        open={dialog !== null}
-        onOpenChange={(open) => !open && setDialog(null)}
-        entry={dialog?.entry ?? null}
-        defaultDate={date}
-      />
     </>
   );
 }
 
-/** One day: every member in a row with +/- buttons for each meal. Changes save immediately. */
-function DailyTab({ date, setDate }: { date: string; setDate: (date: string) => void }) {
-  const { data, setData } = useApp();
-  const entries = data.meals.filter((m) => m.date === date);
+/** One day: edit every member's meals in a draft, then save them together. */
+function DailyTab({
+  date,
+  setDate,
+  entries,
+  setEntries,
+}: {
+  date: string;
+  setDate: (date: string) => void;
+  entries: MealEntry[];
+  setEntries: (entries: MealEntry[]) => void;
+}) {
+  const { data } = useApp();
   const entryOf = (memberId: string) => entries.find((m) => m.memberId === memberId);
   const shift = (by: number) => setDate(format(addDays(parseISO(date), by), "yyyy-MM-dd"));
 
   const change = (memberId: string, field: MealField, by: number) => {
-    setData((d) => {
-      const existing = d.meals.find((m) => m.date === date && m.memberId === memberId);
-      if (existing) {
-        const value = Math.max(0, existing[field] + by);
-        return { ...d, meals: d.meals.map((m) => (m.id === existing.id ? { ...m, [field]: value } : m)) };
-      }
-      const blank: MealEntry = { id: newId("meal"), date, memberId, breakfast: 0, lunch: 0, dinner: 0, guest: 0 };
-      return { ...d, meals: [{ ...blank, [field]: Math.max(0, by) }, ...d.meals] };
-    });
+    const existing = entryOf(memberId);
+    const blank: MealEntry = existing ?? {
+      id: newId("meal"),
+      date,
+      memberId,
+      breakfast: 0,
+      lunch: 0,
+      dinner: 0,
+      guest: 0,
+    };
+    const updated = { ...blank, [field]: Math.max(0, blank[field] + by) };
+    setEntries([...entries.filter((meal) => meal.memberId !== memberId), updated]);
   };
 
   const fillDefaults = () => {
     const missing = data.members.filter((m) => m.mealOn && !entryOf(m.id));
     if (missing.length === 0) return void toast.info("Every member with meals on already has an entry");
-    setData((d) => ({
-      ...d,
-      meals: [
-        ...missing.map((m) => ({ id: newId("meal"), date, memberId: m.id, breakfast: 0, lunch: 1, dinner: 1, guest: 0 })),
-        ...d.meals,
-      ],
-    }));
-    toast.success(`Added lunch and dinner for ${missing.length} members`);
+    setEntries([
+      ...entries,
+      ...missing.map((member) => ({
+        id: newId("meal"),
+        date,
+        memberId: member.id,
+        breakfast: 0,
+        lunch: 1,
+        dinner: 1,
+        guest: 0,
+      })),
+    ]);
+    toast.success(`Prepared lunch and dinner for ${missing.length} members. Click Add meal to save.`);
   };
 
   return (
@@ -266,16 +326,9 @@ function SummaryTab() {
   const { data, month, money } = useApp();
   const summary = monthSummary(data, month);
   const monthMeals = data.meals.filter((m) => m.date.startsWith(month));
-  const days = new Set(monthMeals.filter((m) => mealTotal(m) > 0).map((m) => m.date)).size;
 
   return (
     <div className="grid gap-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Total meals" value={String(summary.totalMeals)} hint={formatMonth(month)} />
-        <StatCard label="Meal rate" value={money(summary.mealRate)} hint="Bazar ÷ total meals" />
-        <StatCard label="Average per day" value={days > 0 ? (summary.totalMeals / days).toFixed(1) : "0"} hint={`${days} days recorded`} />
-        <StatCard label="Guest meals" value={String(sum(monthMeals.map((m) => m.guest)))} hint="Charged to the host" />
-      </div>
       <Panel title="Member breakdown">
         <div className="overflow-x-auto">
           <Table>
@@ -381,7 +434,13 @@ function HistoryTab({ onEdit }: { onEdit: (entry: MealEntry) => void }) {
                     <TableCell className="text-right font-semibold">{mealTotal(m)}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon" className="size-8" aria-label="Edit entry" onClick={() => onEdit(m)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          aria-label={`Edit meals for ${formatDate(m.date)}`}
+                          onClick={() => onEdit(m)}
+                        >
                           <Pencil />
                         </Button>
                         <Button variant="ghost" size="icon" className="size-8" aria-label="Delete entry" onClick={() => setDeleting(m)}>

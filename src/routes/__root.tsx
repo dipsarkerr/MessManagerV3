@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
+  useNavigate,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -14,6 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Toaster } from "@/components/ui/sonner";
 import { AppProvider } from "@/lib/store";
+import { AuthProvider, supabaseConfigured, useAuth } from "@/lib/auth";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -86,11 +88,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "MessMate — Mess Management" },
-      { name: "description", content: "Meals, bazar, deposits, rooms and monthly accounts for bachelor and student messes in Bangladesh." },
+      {
+        name: "description",
+        content:
+          "Meals, bazar, deposits, rooms and monthly accounts for bachelor and student messes in Bangladesh.",
+      },
       { name: "author", content: "MessMate" },
       { name: "theme-color", content: "#2f6b4f" },
       { property: "og:title", content: "MessMate — Mess Management" },
-      { property: "og:description", content: "Meals, bazar, deposits, rooms and monthly accounts for bachelor and student messes in Bangladesh." },
+      {
+        property: "og:description",
+        content:
+          "Meals, bazar, deposits, rooms and monthly accounts for bachelor and student messes in Bangladesh.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -132,21 +142,52 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isPublicPage = pathname === "/" || pathname === "/login" || pathname === "/signup";
+  const isPublicPage =
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password";
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppProvider>
-        {isPublicPage ? (
-          <Outlet />
-        ) : (
-          <AppShell>
+      <AuthProvider>
+        <AppProvider>
+          {isPublicPage ? (
             <Outlet />
-          </AppShell>
-        )}
-      </AppProvider>
+          ) : (
+            <ProtectedApp>
+              <Outlet />
+            </ProtectedApp>
+          )}
+        </AppProvider>
+      </AuthProvider>
       <Toaster position="top-center" />
     </QueryClientProvider>
   );
+}
+
+function ProtectedApp({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (supabaseConfigured && !loading && !user) {
+      void navigate({ to: "/login", replace: true });
+    }
+  }, [loading, navigate, user]);
+
+  if (supabaseConfigured && (loading || !user)) {
+    return (
+      <div
+        className="grid min-h-screen place-items-center bg-background text-sm text-muted-foreground"
+        role="status"
+      >
+        {loading ? "Checking your account…" : "Taking you to sign in…"}
+      </div>
+    );
+  }
+
+  return <AppShell>{children}</AppShell>;
 }

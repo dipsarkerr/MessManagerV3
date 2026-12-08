@@ -58,7 +58,6 @@ function DashboardPage() {
       Meals: data.meals.filter((m) => m.date === date).reduce((total, m) => total + mealTotal(m), 0),
     };
   });
-
   const transactions = [
     ...data.expenses.map((e) => ({
       id: e.id,
@@ -109,39 +108,41 @@ function DashboardPage() {
         <MonthPicker />
       </PageHeader>
 
+      <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        {quickActions
+          .filter((action) => isManager || !action.managerOnly)
+          .map((action) => (
+            <button
+              key={action.key}
+              type="button"
+              onClick={() => setAction(action.key)}
+              className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2.5 text-left text-sm transition-colors hover:border-primary/40 hover:bg-accent/40"
+            >
+              <action.icon className="size-4 shrink-0 text-primary" />
+              <span className="truncate">{action.label}</span>
+            </button>
+          ))}
+      </div>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label={t("myBalance")}
           value={settings.hideBalance ? "Hidden" : money(mine.balance)}
-          hint={mine.balance < 0 ? "You have a due this month" : "After meals, bills and rent"}
           tone={settings.hideBalance ? "default" : mine.balance < 0 ? "bad" : "good"}
         />
-        <StatCard label={t("mealRate")} value={money(summary.mealRate)} hint="Bazar ÷ total meals" />
-        <StatCard label={t("totalMeals")} value={summary.totalMeals.toLocaleString("en-IN")} hint={formatMonth(month)} />
-        <StatCard label={t("totalMembers")} value={String(summary.memberCount)} hint={`${data.rooms.length} rooms`} />
-        <StatCard label={t("totalBazar")} value={money(summary.bazarTotal)} hint="Bazar and grocery" />
-        <StatCard label={t("otherExpenses")} value={money(summary.otherTotal)} hint="Bills, salary, repairs" />
-        <StatCard label={t("totalDeposits")} value={money(summary.depositTotal)} hint="Approved deposits" />
+        <StatCard label={t("mealRate")} value={money(summary.mealRate)} />
+        <StatCard label={t("totalMeals")} value={summary.totalMeals.toLocaleString("en-IN")} />
+        <StatCard label={t("totalMembers")} value={String(summary.memberCount)} />
+        <StatCard label={t("totalBazar")} value={money(summary.bazarTotal)} />
+        <StatCard label={t("otherExpenses")} value={money(summary.otherTotal)} />
+        <StatCard label={t("totalDeposits")} value={money(summary.depositTotal)} />
         <StatCard
           label="Cash in hand"
           value={money(summary.depositTotal - summary.bazarTotal - summary.otherTotal)}
-          hint="Deposits minus expenses"
         />
       </div>
 
-      <Panel title={t("quickActions")} className="mt-4">
-        <div className="flex flex-wrap gap-2 p-3">
-          {quickActions
-            .filter((a) => isManager || !a.managerOnly)
-            .map((a) => (
-              <Button key={a.key} variant="outline" size="sm" onClick={() => setAction(a.key)}>
-                <a.icon /> {a.label}
-              </Button>
-            ))}
-        </div>
-      </Panel>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Panel title="Daily expenses">
           <div className="h-64 p-3">
             <ResponsiveContainer width="100%" height="100%">
@@ -172,9 +173,10 @@ function DashboardPage() {
         </Panel>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Panel
           title={t("recentTransactions")}
+          className="lg:col-span-2"
           action={
             <Link to="/expenses" className="text-xs font-medium text-primary hover:underline">
               {t("viewAll")}
@@ -214,9 +216,9 @@ function DashboardPage() {
           {pending.length === 0 ? (
             <EmptyState title="Nothing is waiting" description="New deposit requests will show up here." />
           ) : (
-            <ul className="divide-y">
+            <ul className="flex flex-col gap-3 p-4">
               {pending.map((d) => (
-                <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5">
+                <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <MemberAvatar name={memberName(d.memberId)} size="sm" />
                     <div className="min-w-0">
@@ -270,9 +272,9 @@ function DashboardPage() {
           {upcoming.length === 0 ? (
             <EmptyState title="No bazar duty planned" description="Assign members on the Bazar Schedule page." />
           ) : (
-            <ul className="divide-y">
+            <ul className="flex flex-col gap-3 p-4">
               {upcoming.map((s) => (
-                <li key={s.id} className="flex items-center gap-3 px-4 py-2.5">
+                <li key={s.id} className="flex items-center gap-3">
                   <MemberAvatar name={memberName(s.memberId)} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{memberName(s.memberId)}</p>
@@ -285,7 +287,7 @@ function DashboardPage() {
           )}
         </Panel>
 
-        <Panel title={t("announcements")}>
+        <Panel title={t("announcements")} className="lg:col-span-2">
           {announcements.length === 0 ? (
             <EmptyState title="No announcements" description="Managers can post notices for the whole mess." />
           ) : (

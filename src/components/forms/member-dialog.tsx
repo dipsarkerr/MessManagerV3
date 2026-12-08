@@ -7,6 +7,8 @@ import { newId, todayStr } from "@/lib/format";
 import { useApp } from "@/lib/store";
 import { ROLES, type Member } from "@/lib/types";
 
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
 /** Add (invite) a member, or edit one when `member` is given. */
 export function MemberDialog({
   open,
@@ -29,6 +31,7 @@ export function MemberDialog({
         phone: "",
         email: "",
         joinDate: todayStr(),
+        bloodGroup: "",
         roomId: null,
         role: "Member",
         mealOn: true,
@@ -105,8 +108,21 @@ export function MemberDialog({
             onChange={(e) => setForm({ ...form, joinDate: e.target.value })}
           />
         </Field>
+        <Field label="Blood group">
+          <SimpleSelect
+            value={form.bloodGroup || "unknown"}
+            onChange={(bloodGroup) =>
+              setForm({ ...form, bloodGroup: bloodGroup === "unknown" ? "" : bloodGroup })
+            }
+            options={[{ value: "unknown", label: "Not specified" }, ...toOptions(BLOOD_GROUPS)]}
+          />
+        </Field>
         <Field label="Role">
-          <SimpleSelect value={form.role} onChange={(role) => setForm({ ...form, role })} options={toOptions(ROLES)} />
+          <SimpleSelect
+            value={form.role}
+            onChange={(role) => setForm({ ...form, role })}
+            options={toOptions(ROLES)}
+          />
         </Field>
         <Field label="Room" className="sm:col-span-2">
           <SimpleSelect

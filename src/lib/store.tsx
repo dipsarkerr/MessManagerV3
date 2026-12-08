@@ -76,6 +76,8 @@ interface AppContextValue {
   updateSettings: (patch: Partial<Settings>) => void;
   updateMess: (patch: Partial<MessInfo>) => void;
   switchMess: (messId: string) => void;
+  createMess: (name: string, address: string) => MessInfo;
+  deleteMess: (messId: string) => boolean;
   switchUser: (memberId: string) => void;
   resetDemo: () => void;
   t: (key: TKey) => string;
@@ -176,6 +178,68 @@ export function AppProvider({ children }: { children: ReactNode }) {
       switchMess: (id) => {
         setSettings((s) => ({ ...s, currentMessId: id }));
         setDataState(loadMess(id));
+      },
+      createMess: (name, address) => {
+        const newMess: MessInfo = { id: newId("mess"), name, address };
+        const owner: Member = {
+          ...currentUser,
+          id: newId("mem"),
+          joinDate: format(new Date(), "yyyy-MM-dd"),
+          roomId: null,
+          role: "Admin",
+          mealOn: true,
+        };
+        const newData: AppData = {
+          members: [owner],
+          meals: [],
+          expenses: [],
+          deposits: [],
+          rooms: [],
+          schedule: [],
+          notifications: [],
+          messages: [],
+          polls: [],
+          maintenance: [],
+          tolet: [],
+          products: [],
+          announcements: [],
+        };
+
+        writeJson(dataKey(newMess.id), newData);
+        setSettings((settings) => ({
+          ...settings,
+          messes: [...settings.messes, newMess],
+          currentMessId: newMess.id,
+          viewAs: { ...settings.viewAs, [newMess.id]: owner.id },
+        }));
+        setDataState(newData);
+        setMonth(format(new Date(), "yyyy-MM"));
+        return newMess;
+      },
+      deleteMess: (id) => {
+        const remaining = settings.messes.filter((mess) => mess.id !== id);
+        if (remaining.length === settings.messes.length || remaining.length === 0) return false;
+
+        try {
+          localStorage.removeItem(dataKey(id));
+        } catch {
+          // The mess is still removed from settings if browser storage is unavailable.
+        }
+
+        const wasCurrentMess = settings.currentMessId === id;
+        const nextMess = remaining[0]!;
+        setSettings((current) => {
+          const viewAs = { ...current.viewAs };
+          delete viewAs[id];
+          return {
+            ...current,
+            messes: current.messes.filter((mess) => mess.id !== id),
+            currentMessId: current.currentMessId === id ? nextMess.id : current.currentMessId,
+            viewAs,
+          };
+        });
+        if (wasCurrentMess) setDataState(loadMess(nextMess.id));
+        return true;
       },
       switchUser: (memberId) =>
         setSettings((s) => ({ ...s, viewAs: { ...s.viewAs, [messId]: memberId } })),

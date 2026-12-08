@@ -30,6 +30,7 @@ export interface Member {
   phone: string;
   email: string;
   joinDate: string;
+  bloodGroup?: string;
   roomId: string | null;
   role: Role;
   /** Meal on/off switch: members with meals off are skipped when a day is auto-filled. */

@@ -14,6 +14,7 @@ import { Route as ChatRouteImport } from './routes/chat'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DepositsRouteImport } from './routes/deposits'
 import { Route as ExpensesRouteImport } from './routes/expenses'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
@@ -22,6 +23,7 @@ import { Route as MembersRouteImport } from './routes/members'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PollsRouteImport } from './routes/polls'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoomsRouteImport } from './routes/rooms'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -51,6 +53,11 @@ const DepositsRoute = DepositsRouteImport.update({
 const ExpensesRoute = ExpensesRouteImport.update({
   id: '/expenses',
   path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -93,6 +100,11 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RoomsRoute = RoomsRouteImport.update({
   id: '/rooms',
   path: '/rooms',
@@ -125,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/marketplace': typeof MarketplaceRoute
@@ -133,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/polls': typeof PollsRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
@@ -145,6 +159,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/marketplace': typeof MarketplaceRoute
@@ -153,6 +168,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/polls': typeof PollsRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
@@ -166,6 +182,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/deposits': typeof DepositsRoute
   '/expenses': typeof ExpensesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/maintenance': typeof MaintenanceRoute
   '/marketplace': typeof MarketplaceRoute
@@ -174,6 +191,7 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/polls': typeof PollsRoute
   '/reports': typeof ReportsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rooms': typeof RoomsRoute
   '/schedule': typeof ScheduleRoute
   '/settings': typeof SettingsRoute
@@ -188,6 +206,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deposits'
     | '/expenses'
+    | '/forgot-password'
     | '/login'
     | '/maintenance'
     | '/marketplace'
@@ -196,6 +215,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/polls'
     | '/reports'
+    | '/reset-password'
     | '/rooms'
     | '/schedule'
     | '/settings'
@@ -208,6 +228,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deposits'
     | '/expenses'
+    | '/forgot-password'
     | '/login'
     | '/maintenance'
     | '/marketplace'
@@ -216,6 +237,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/polls'
     | '/reports'
+    | '/reset-password'
     | '/rooms'
     | '/schedule'
     | '/settings'
@@ -228,6 +250,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/deposits'
     | '/expenses'
+    | '/forgot-password'
     | '/login'
     | '/maintenance'
     | '/marketplace'
@@ -236,6 +259,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/polls'
     | '/reports'
+    | '/reset-password'
     | '/rooms'
     | '/schedule'
     | '/settings'
@@ -249,6 +273,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DepositsRoute: typeof DepositsRoute
   ExpensesRoute: typeof ExpensesRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MarketplaceRoute: typeof MarketplaceRoute
@@ -257,6 +282,7 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   PollsRoute: typeof PollsRoute
   ReportsRoute: typeof ReportsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RoomsRoute: typeof RoomsRoute
   ScheduleRoute: typeof ScheduleRoute
   SettingsRoute: typeof SettingsRoute
@@ -299,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/expenses'
       fullPath: '/expenses'
       preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -357,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rooms': {
       id: '/rooms'
       path: '/rooms'
@@ -401,6 +441,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DepositsRoute: DepositsRoute,
   ExpensesRoute: ExpensesRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   MaintenanceRoute: MaintenanceRoute,
   MarketplaceRoute: MarketplaceRoute,
@@ -409,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   PollsRoute: PollsRoute,
   ReportsRoute: ReportsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RoomsRoute: RoomsRoute,
   ScheduleRoute: ScheduleRoute,
   SettingsRoute: SettingsRoute,
